@@ -1,0 +1,356 @@
+---
+title: "二次分析は普及したのか？"
+subtitle: "東京大学社会科学研究所 附属社会調査・データアーカイブ研究センター創立30周年記念シンポジウム"
+author: "余田翔平（調査基盤研究分野）"
+date: 2026-12-15
+date-format: "YYYY年M月D日"
+lang: ja
+format:
+  revealjs:
+    theme: default
+    css: slides.css
+    include-after-body: slides-fit.html
+    embed-resources: true
+    slide-number: true
+    width: 1280
+    height: 720
+    margin: 0.06
+    transition: none
+    mainfont: "Hiragino Sans, Noto Sans JP, Yu Gothic, Meiryo, sans-serif"
+execute:
+  echo: false
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: "ragg_png"
+    fig-dpi: 200
+    fig-width: 11.5
+    fig-height: 5.5
+    fig-align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("R/functions.R")
+library(knitr)
+d     <- load_articles()                 # 1998–2024年の実証研究（全件）
+tab_j <- share_both(d)
+tab_p <- share_both(d, "period")
+DEN   <- levels(tab_j$denom)
+get_sh <- function(j, k = 1) tab_j$share[tab_j$journal == j & tab_j$denom == DEN[k]]
+get_n  <- function(j, k = 1, col = "n_secondary") tab_j[[col]][tab_j$journal == j & tab_j$denom == DEN[k]]
+p0  <- function(x) fmt_pct(x, 0)
+sh_range <- function(j, ps = seq_along(PERIOD_LABELS), k = 1) {
+  x <- tab_p$share[tab_p$journal == j & tab_p$denom == DEN[k]][ps]
+  sprintf("%.0f〜%.0f%%", min(x) * 100, max(x) * 100)
+}
+tab_py <- per_year_table(d)
+py_range <- function(j, ps) {
+  x <- tab_py$per_year[tab_py$journal == j][ps]
+  sprintf("%.1f〜%.1f本", min(x), max(x))
+}
+K  <- length(PERIOD_LABELS)
+dB <- d |> filter(cat_B)
+b3_early <- dB |> filter(year <= 2013) |> pull(cat_B3) |> mean()
+b3_late  <- dB |> filter(year >= 2014) |> pull(cat_B3) |> mean()
+
+# --- スライド用の図の体裁（文字を大きく、軸の文字を黒に） ---
+theme_slide <- function(base = 15) {
+  theme(text = element_text(size = base),
+        axis.text = element_text(color = "black"),
+        axis.title = element_text(color = "black"),
+        strip.text = element_text(color = "black", size = rel(1)),
+        legend.text = element_text(size = rel(0.95)))
+}
+# 2つの分母のパネル名に「指標①」「指標②」を付ける（前のスライドとの対応）
+add_index <- function(tab) {
+  tab |> mutate(denom = factor(denom, levels = DEN,
+                               labels = paste0(c("指標①　", "指標②　"), DEN)))
+}
+```
+
+## SSJDAはこの30年で大きく成長した
+
+```{r}
+#| fig-height: 5.05
+plot_ssjda_kpi(label_size = 5.2) + theme_slide(16)
+```
+
+::: {.source}
+出所：[SSJDAの寄託・利用統計](https://csrda.iss.u-tokyo.ac.jp/infrastructure/ssjda/stat/)
+:::
+
+## SSJDAが大きくなったのは分かったが・・・{.vcenter}
+
+::: {.question}
+SSJDA創設から約30年を経て、<br>
+**日本の社会科学に二次分析は普及したのだろうか？**
+:::
+
+## 「二次分析の利用実態調査」のねらい
+
+::: {.big-list}
+1. **実証研究の全体像** <br>
+実証研究の論文は、1年間にどれだけ発表されているか？
+
+2. **二次分析の普及度** <br>
+実証研究のうち、公開データを用いた二次分析はどれくらい存在するのか？
+
+3. **データソースの内訳** <br>
+二次分析では、どのようなデータが使われているか？
+:::
+
+::: {.note}
+SSJデータアーカイブ（SSJDA）の運用開始（1998年）以降を対象に、<br>SSJDAが日本の社会学研究の中でどのような位置を占めているかを把握する。
+:::
+
+## 対象と方法
+
+:::: {.columns}
+::: {.column width="52%"}
+**対象誌**（J-STAGE 掲載分）
+
+| 学会誌 | 学会 | 実証研究 |
+|---|---|---:|
+| 社会学評論 | 日本社会学会 | `r sum(d$journal == "社会学評論")` |
+| 理論と方法 | 数理社会学会 | `r sum(d$journal == "理論と方法")` |
+| 教育社会学研究 | 日本教育社会学会 | `r sum(d$journal == "教育社会学研究")` |
+| 家族社会学研究 | 日本家族社会学会 | `r sum(d$journal == "家族社会学研究")` |
+| **計** | | **`r nrow(d)`** |
+:::
+::: {.column width="48%"}
+**期間**　`r YEAR_MIN`–`r YEAR_MAX`年
+
+**抽出**　J-STAGE の全文検索（調査・統計・アンケート等）で候補を抽出し、目視で実証研究を特定
+
+**分類**　論文ごとに、分析に用いたデータの種類を判定
+
+::: {.small}
+理論研究・学説史など、データ分析を含まない論文は対象外。
+:::
+:::
+::::
+
+## データの種類による4区分
+
+| 区分 | 内容 |
+|---|---|
+| **A 自ら収集** | 研究者がその研究のために集めたデータ<br>（質問紙調査・インタビュー・フィールドワーク・実験など） |
+| **B 公開データの二次利用** | 公開・提供された調査・統計データを分析に用いたもの<br> → **本調査の「二次分析」** |
+| **C 資料・記録** | 新聞・雑誌、公文書・議事録、史料・名簿など、<br>必ずしも研究のために作られたわけではない記録 |
+| **D 公開質的データ** | 公開・共有された質的データ（証言アーカイブなど）の再利用 |
+
+<br>
+
+::: {.small}
+- 1本の論文が複数の区分に該当する場合はそれぞれカウント
+- SSM・NFRJ・JGSS など共有を前提とした調査プロジェクトのデータはBに含める
+- 論文の導入部分で統計の数値にふれるだけの論文はBに含めない
+:::
+
+## B の内訳
+
+| 内訳 | 内容 | 例 |
+|---|---|---|
+| **B1** アーカイブ等の調査個票 | データアーカイブ等で共有される調査の個票 | SSM、NFRJ、JGSS、JLPS、PISA、ISSP |
+| **B2** 政府統計の公表集計 | e-Stat・白書・報告書などの公表値 | 国勢調査・学校基本調査の集計表、OECD統計 |
+| **B3** 政府統計の個票 | 調査票情報の二次利用・匿名データ | 21世紀出生児縦断調査、全国学力・学習状況調査 |
+| **B4** その他の提供データ | 他の研究者・機関・自治体・民間から提供されたデータ | 研究機関の調査、教育委員会の学力調査 |
+
+## 二次分析の普及度を測る2つの指標
+
+::: {.formula}
+::: {.flabel}
+**指標①** 実証研究全体に占める割合
+:::
+::: {.feq}
+::: {.frac}
+::: {.fnum}
+B を含む論文
+:::
+::: {.fden}
+A・B・C・D のいずれかに当たる論文
+:::
+:::
+::: {.fop}
+=
+:::
+::: {.fval}
+`r get_n(POOLED)` 本 ÷ `r nrow(d)` 本
+:::
+:::
+:::
+
+::: {.formula}
+::: {.flabel}
+**指標②** 調査・統計データを用いた論文に占める割合
+:::
+::: {.feq}
+::: {.frac}
+::: {.fnum}
+B を含む論文
+:::
+::: {.fden}
+A または B に当たる論文
+:::
+:::
+::: {.fop}
+=
+:::
+::: {.fval}
+`r get_n(POOLED)` 本 ÷ `r get_n(POOLED, 2, "n_empirical")` 本
+:::
+:::
+:::
+
+::: {.note}
+指標②は「調査・統計データを使う実証研究のうち、自分でデータを収集するか（A）、公開データを使うか（B）」に着目する。
+:::
+
+## 実証研究の約4割が公開データを用いている {.vcenter}
+
+:::: {.columns}
+::: {.column width="50%" .kpi}
+[指標① B ÷ 実証研究全体]{.kpi-label}
+[`r p0(get_sh(POOLED))`]{.kpi-num}
+
+`r get_n(POOLED)`本 ÷ `r nrow(d)`本
+:::
+::: {.column width="50%" .kpi}
+[指標② B ÷（A または B）]{.kpi-label}
+[`r p0(get_sh(POOLED, 2))`]{.kpi-num}
+
+`r get_n(POOLED)`本 ÷ `r get_n(POOLED, 2, "n_empirical")`本
+:::
+::::
+
+## 二次分析の普及度は学会誌によって異なる
+
+```{r}
+plot_share_by_journal(add_index(tab_j), label_size = 4.6) + theme_slide(16) +
+  theme(strip.text = element_text(size = rel(0.88)))
+```
+
+## 実証研究のデータの構成
+
+```{r}
+plot_composition(d, label_size = 5) + theme_slide(15) +
+  theme(legend.justification = "center", plot.margin = margin(5.5, 20, 5.5, 5.5))
+```
+
+## 実証研究の論文数は増えている
+
+```{r}
+plot_per_year(tab_py, label_size = 5.6) + theme_slide(15) +
+  theme(legend.justification = "center")
+```
+
+## SSJDA発足以降、二次分析が占める割合はほぼ横ばい
+
+```{r}
+plot_share_trend(add_index(tab_p)) + theme_slide(15) +
+  theme(legend.justification = "center")
+```
+
+## 二次分析の中心はアーカイブ等の調査個票
+
+```{r}
+plot_b_detail(d, label_size = 4.6) + theme_slide(16) +
+  facet_wrap(~ b, nrow = 1, labeller = as_labeller(\(x) sub(" ", "\n", x))) +  # 「B1」と名称を2行に
+  theme(panel.spacing.x = unit(2.2, "lines"), strip.text = element_text(size = rel(0.9)), strip.clip = "off")
+```
+
+## 「二次分析の利用実態調査」から分かったこと
+
+::: {.big-list}
+- 4学会誌の実証研究のうち **`r p0(get_sh(POOLED))`**（調査・統計データを用いた研究に限ると**`r p0(get_sh(POOLED, 2))`**）が、公開データの二次分析を含む。
+- 割合は学会誌によって **`r p0(min(tab_j$share[tab_j$journal != POOLED & tab_j$denom == DEN[1]]))`〜`r p0(max(tab_j$share[tab_j$journal != POOLED & tab_j$denom == DEN[1]]))`** と大きく異なる。
+- 実証研究の論文は増えているが、二次分析の**割合**は1998年以降、ほぼ横ばい。
+- 二次分析の中心はデータアーカイブ等で共有された調査の個票。政府統計の個票の利用は2014年以降に広がっている。
+:::
+
+## SSJDA：30年目の現在地 {.vcenter}
+
+```{r}
+#| include: false
+st <- read_csv(SSJDA_STATS_PATH, show_col_types = FALSE)
+st0 <- st[1, ]; st1 <- st[nrow(st), ]
+```
+
+:::: {.contrast}
+::: {.ccard .up}
+[SSJDAの規模]{.clabel}
+[拡大した]{.cverdict}
+
+:::
+::: {.ccard .flat}
+[実証研究に占める二次分析のシェア]{.clabel}
+[ほぼ横ばい]{.cverdict}
+
+:::
+::::
+
+::: {.reading}
+**安定期か、停滞期か。**<br>
+拡大したのは「需要」ではなく「受け皿」だったのかもしれない。
+:::
+
+## これからのSSJDA {.vcenter}
+
+::: {.shift}
+::: {.from}
+[これまで]{.tag}
+規模の拡大
+:::
+::: {.arrow}
+➜
+:::
+::: {.to}
+[これから]{.tag}
+基盤としての安定性
+:::
+:::
+
+::: {.statement}
+組織の量的拡大から、<br>
+**日本の社会科学を長く支え続けられる、安定した基盤へ。**
+:::
+
+## 「二次分析の利用実態調査」の注意点
+
+::: {.small}
+- 割合の分母は、検索語（調査・統計・アンケート等）で抽出した「実証研究」。
+  - 理論研究・レビュー論文・書評なども含めた、学会誌の全掲載論文に占める割合ではない
+  
+- データの種類の判定
+  - 論文の要旨と本文をもとに AI（Claude）のサポートを活用
+  - 判断の難しい論文は担当者（余田）が目視で確認
+  
+- 論文数は各誌の1年あたりの刊行数を算出して比較
+  - 最後の期間区分（2022–2024年）のみ3年間になるため（他の期間は4年）
+
+- 誌別・期間別の論文数は1区分あたり数本〜数十本と少ない
+  - 短期間の変動に対する解釈は控えるべき
+:::
+
+## データアーカイブの安定した基盤のために {.vcenter}
+
+:::: {.donate}
+::: {.dtext}
+SSJDAは30年にわたり、<br>社会調査データを研究・教育のために保管・提供してきました。<br>
+この基盤を次の世代へ安定して引き継いでいくために、<br>
+**皆さまのご支援をお願いいたします。**
+
+::: {.dlink}
+[東京大学基金<br>社会科学データサイエンスの基盤構築基金へのご寄付]{.dname}
+[utf.u-tokyo.ac.jp/project/pjt202](https://utf.u-tokyo.ac.jp/project/pjt202)
+:::
+:::
+::: {.dqr}
+![](assets/donation_qr.svg){width="260" fig-alt="寄付ページのQRコード"}
+
+[寄付ページはこちら]{.dqr-cap}
+:::
+::::

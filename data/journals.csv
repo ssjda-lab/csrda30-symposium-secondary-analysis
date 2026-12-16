@@ -1,0 +1,5 @@
+code,journal,journal_en,file,publisher,jstage_codes
+SR,社会学評論,Japanese Sociological Review,shakaigaku_hyoron.csv,日本社会学会,jsr; jsr1950
+TM,理論と方法,Sociological Theory and Methods,riron_to_hoho.csv,数理社会学会,ojjams
+ES,教育社会学研究,The Journal of Educational Sociology,kyoiku_shakaigaku_kenkyu.csv,日本教育社会学会,eds; eds1951
+FS,家族社会学研究,Japanese Journal of Family Sociology,kazoku_shakaigaku_kenkyu.csv,日本家族社会学会,jjoffamilysociology; jjoffamilysociology1989

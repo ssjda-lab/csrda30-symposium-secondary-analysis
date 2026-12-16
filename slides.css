@@ -1,0 +1,103 @@
+/* ===== 所外報告用スライドの体裁 ===== */
+/* 余白は slides-fit.html が各スライドの文字の大きさを自動で調整して埋める。
+   スライドごとの設定は不要。 */
+
+.reveal { color: #22262b; }
+.reveal h1, .reveal h2, .reveal h3 { color: #123456; font-weight: 700; letter-spacing: 0; }
+.reveal h2 { font-size: 1.35em; border-bottom: 3px solid #1d4e89; padding-bottom: .15em; margin-bottom: .6em; }
+.reveal .slide { font-size: 0.82em; line-height: 1.6; }
+.reveal .slide-number { font-size: 14px; }
+
+/* 表 */
+.reveal table { font-size: 0.82em; border-collapse: collapse; width: 100%; }
+.reveal table th { background: #e8eef7; color: #123456; }
+.reveal table td, .reveal table th { padding: .45em .6em; border-bottom: 1px solid #d6dbe3; font-variant-numeric: tabular-nums; line-height: 1.55; }
+
+/* 文章ブロック */
+.reveal .small { font-size: 0.82em; color: #3f4650; line-height: 1.75; }
+.reveal .note { margin-top: 1.2em; padding: .6em .9em; background: #f3f6fa; border-left: 4px solid #1d4e89; font-size: 0.82em; }
+.reveal li { margin-bottom: .45em; }
+.reveal .big-list li { margin-bottom: .8em; }
+
+/* 数値の強調（指標のスライド） */
+.reveal .kpi { text-align: center; padding-top: .8em; }
+.reveal .kpi-label { display: block; color: #123456; font-weight: 700; }
+.reveal .kpi-num { display: block; font-size: 4.2em; font-weight: 700; color: #1c5cab; line-height: 1.15; }
+
+/* 指標の式（分数） */
+.reveal .formula { margin: .2em 0 1.2em; }
+.reveal .flabel { color: #123456; margin-bottom: .4em; }
+.reveal .feq { display: flex; align-items: center; gap: .8em; padding-left: 1.2em; }
+.reveal .frac { display: inline-flex; flex-direction: column; align-items: center; text-align: center; }
+.reveal .fnum { padding: 0 .6em .15em; font-weight: 700; color: #1c5cab; }
+.reveal .fden { padding: .15em .6em 0; border-top: 2px solid #22262b; }
+.reveal .fop { font-size: 1.2em; }
+.reveal .fval { font-size: 1.05em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.reveal .formula p { margin: 0; }
+
+/* タイトルスライド（シンポジウム名を題目の上に置く） */
+.reveal #title-slide { display: flex !important; flex-direction: column; }
+html.print-pdf .reveal .slides .pdf-page #title-slide { display: flex !important; flex-direction: column; }
+html:not(.print-pdf) .reveal #title-slide { justify-content: center; height: 100%; }
+.reveal #title-slide .subtitle { order: -1; font-size: 26px; color: #1d4e89; border-bottom: 2px solid #1d4e89; padding-bottom: .5em; margin: 0 auto 1.4em; }
+.reveal #title-slide .title { font-size: 72px; line-height: 1.3; color: #123456; }
+.reveal #title-slide .quarto-title-author-name { font-size: 32px; color: #22262b; }
+.reveal #title-slide .date { font-size: 24px; color: #667085; }
+
+/* 表の列幅は内容に合わせてブラウザが決める（Markdown の区切り線の長さに左右されないように） */
+.reveal table colgroup col { width: auto !important; }
+/* 段組みの中の表（短い一覧）はセル内で折り返さない */
+.reveal .columns table td, .reveal .columns table th { white-space: nowrap; }
+
+/* 見出しに {.vcenter} を付けたスライドは、本文を縦方向の中央に置く */
+.reveal .slides section.vcenter { display: flex !important; flex-direction: column; height: 100%; }
+/* PDF出力モード（?print-pdf）では reveal.js の印刷用の指定が優先されるため、より強い指定で上書きする */
+html.print-pdf .reveal .slides .pdf-page section.vcenter { display: flex !important; flex-direction: column; height: 720px !important; }
+.reveal .slides section.vcenter > h2 + * { margin-top: auto; }
+.reveal .slides section.vcenter > :last-child { margin-bottom: auto; }
+
+/* 問いかけのスライド */
+.reveal .question { font-size: 1.45em; line-height: 1.75; text-align: center; color: #123456; margin-bottom: 1.4em; }
+.reveal .question strong { color: #1c5cab; }
+
+/* 出所の注記（図の下などに小さく） */
+.reveal .source { font-size: 0.6em; color: #667085; margin-top: .4em; }
+.reveal .source a { color: #1d4e89; }
+
+/* 結論：2つの事実の対比 */
+.reveal .contrast { display: flex; gap: 1.2em; }
+.reveal .ccard { flex: 1 1 0; min-width: 0; padding: .7em 1em .8em; border-radius: 6px; background: #f3f6fa; border-top: 6px solid #1d4e89; line-height: 1.6; }
+.reveal .ccard.flat { border-top-color: #c96a2e; background: #fbf4ee; }
+.reveal .ccard p { margin: .2em 0; white-space: nowrap; }
+.reveal .clabel { display: block; font-weight: 700; color: #123456; white-space: nowrap; }
+.reveal .cverdict { display: block; font-size: 2.2em; font-weight: 700; line-height: 1.3; margin: .1em 0 .2em; color: #1c5cab; }
+.reveal .ccard.flat .cverdict { color: #c96a2e; }
+.reveal .cnote { font-size: .8em; color: #667085; }
+.reveal .reading { margin-top: 1.1em; font-size: .92em; text-align: center; line-height: 1.7; white-space: nowrap; }
+.reveal .reading strong { font-size: 1.25em; color: #123456; }
+
+/* 結論：これまで → これから */
+.reveal .shift { display: flex; align-items: stretch; justify-content: center; gap: .8em; }
+.reveal .shift .from, .reveal .shift .to { flex: 0 1 44%; white-space: nowrap; text-align: center; padding: .6em .6em .8em; border-radius: 6px; font-size: 1.3em; font-weight: 700; }
+.reveal .shift .from { background: #eef0f3; color: #667085; }
+.reveal .shift .to { background: #1d4e89; color: #ffffff; }
+.reveal .shift .tag { display: block; font-size: .5em; font-weight: 700; letter-spacing: .1em; opacity: .85; margin-bottom: .2em; }
+.reveal .shift p { margin: 0; }
+.reveal .shift .arrow { align-self: center; font-size: 2.4em; color: #1d4e89; }
+.reveal .statement { margin-top: 1.4em; text-align: center; font-size: 1.15em; line-height: 1.8; }
+.reveal .statement strong { color: #1d4e89; font-size: 1.15em; white-space: nowrap; }
+
+/* 寄付のお願い */
+.reveal .donate { display: flex; align-items: center; gap: 1.6em; }
+.reveal .donate .dtext { flex: 1 1 auto; font-size: .96em; line-height: 1.8; }
+.reveal .donate .dtext strong { color: #1d4e89; font-size: 1.15em; }
+.reveal .donate .dlink { margin-top: 1.1em; padding: .6em .9em; background: #f3f6fa; border-left: 4px solid #1d4e89; line-height: 1.6; }
+.reveal .donate .dlink p { margin: 0; }
+.reveal .donate .dname { display: block; font-weight: 700; color: #123456; font-size: .9em; }
+.reveal .donate .dlink a { font-size: 1.05em; color: #1c5cab; }
+.reveal .donate .dqr { flex: 0 0 auto; text-align: center; }
+.reveal .donate .dqr p { margin: 0; }
+.reveal .donate .dqr img { margin: 0; border: 1px solid #d6dbe3; padding: 8px; background: #fff; }
+.reveal .donate .dqr-cap { font-size: .7em; color: #667085; }
+/* 寄付のお願いの本文：改行は <br> の位置だけにする（行の途中で折り返さない） */
+.reveal .donate .dtext > p:first-child { white-space: nowrap; }

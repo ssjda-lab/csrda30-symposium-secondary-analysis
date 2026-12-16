@@ -1,0 +1,10 @@
+# Quarto / R / RStudio の作業ファイル
+*.knit.md
+presentation_files/
+.quarto/
+.Rhistory
+.RData
+.Rproj.user/
+
+# macOS
+.DS_Store
